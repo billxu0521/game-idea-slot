@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>遊戲靈感拉霸機</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@500;900&display=swap">
+<style>
+:root{--ink:#17130a;--sun:#f5b916;--paper:#fffdf5;--red:#c92a1e;--tl:#08744a;--tr:#1c4fb8;--bl:#6b6257;--br:#b3261b;--cell:148px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sun);color:var(--ink);font:500 16px/1.5 "Noto Sans TC","PingFang TC",sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 20px 56px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 44px;align-items:start}
+h1{grid-column:1/-1;margin:0;font-weight:900;font-size:clamp(30px,6vw,60px);line-height:1.1}
+h2{margin:0 0 12px;font-weight:900;font-size:21px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--tr);outline-offset:3px}
+.cab{position:relative;background:var(--ink);border-radius:22px;padding:20px;margin-right:46px}
+.reels{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.reel{height:var(--cell);overflow:hidden;background:var(--paper);border-radius:8px;position:relative}
+.reel::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 16px 14px -12px #0008,inset 0 -16px 14px -12px #0008;border-radius:8px}
+.strip{will-change:transform}
+.cell{height:var(--cell);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px 6px;border-bottom:10px solid var(--c)}
+.cell b{font-weight:900;font-size:clamp(17px,2.3vw,25px);line-height:1.2;word-break:keep-all}
+.cell span{font-size:13px;margin-top:4px;line-height:1.25}
+.ctl{display:flex;gap:12px;margin-top:18px}
+fieldset{border:0;padding:0;margin:0;display:flex;gap:6px}
+fieldset label{position:relative;display:grid;place-items:center;min-width:54px;height:56px;border-radius:8px;background:#3a3428;color:var(--paper);cursor:pointer;white-space:nowrap}
+fieldset input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+fieldset label:has(:checked){background:var(--sun);color:var(--ink);font-weight:900}
+fieldset label:has(:focus-visible){outline:4px solid var(--paper)}
+#go{flex:1;height:56px;border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:900;font-size:21px;box-shadow:0 5px 0 #74130b}
+#go:active{transform:translateY(4px);box-shadow:0 1px 0 #74130b}
+#go:disabled{opacity:.6;cursor:default}
+#go:focus-visible{outline-color:var(--paper)}
+.lever{position:absolute;right:-44px;top:26px;width:44px;height:150px;pointer-events:none}
+.lever i{position:absolute;left:0;bottom:12px;width:26px;height:40px;background:var(--ink);border-radius:0 8px 8px 0}
+.lever u{position:absolute;left:14px;bottom:30px;width:9px;height:112px;background:#554d3d;border-radius:5px;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.lever u::before{content:"";position:absolute;top:-14px;left:-11px;width:31px;height:31px;border-radius:50%;background:var(--red)}
+.pull .lever u{transform:scaleY(.25);transition:transform .16s ease-in}
+.picks{list-style:none;margin:20px 0 0;padding:0}
+.picks li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:2px solid var(--ink)}
+.picks b{font-weight:900}
+.tag{background:var(--c);color:#fff;padding:1px 9px;border-radius:4px;font-size:14px;align-self:center;white-space:nowrap}
+.games{list-style:none;margin:0;padding:0;min-height:380px}
+.games li{display:grid;grid-template-columns:42px 1fr auto;gap:0 10px;padding:11px 0;border-top:3px solid var(--ink);align-items:baseline}
+.games .no{font:400 27px/1 Bungee,sans-serif}
+.games a{color:inherit;font-weight:900;font-size:18px;text-underline-offset:3px;overflow-wrap:anywhere}
+.games .rv{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.games .why{grid-column:2/-1;font-size:14px}
+.note{margin:0 0 12px}
+.map{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.map h2{grid-column:1/-1;margin:14px 0 4px}
+.q{background:var(--c);color:#fff;padding:16px 18px}
+.q h3{margin:0 0 8px;font-weight:900;font-size:18px}
+.q ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.q li{padding:3px 8px;border-radius:4px;border:1px solid #fff8;font-size:14px}
+.q li.on{background:var(--sun);color:var(--ink);border-color:var(--sun);font-weight:900}
+@media(max-width:800px){
+  :root{--cell:128px}
+  main{grid-template-columns:minmax(0,1fr);padding:20px 14px 40px}
+  .cab{padding:12px;margin-right:36px}.lever{right:-36px;width:36px}
+  .reels{gap:6px}.ctl{flex-wrap:wrap}fieldset{width:100%}fieldset label{flex:1;height:48px}
+  .games{min-height:0}.q{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.lever u{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>遊戲靈感拉霸機</h1>
+  <section aria-label="拉霸機">
+    <div class="cab" id="cab">
+      <div class="reels" id="reels"></div>
+      <div class="ctl">
+        <fieldset aria-label="要幾格">
+          <label><input type="radio" name="n" value="1">1 格</label>
+          <label><input type="radio" name="n" value="2" checked>2 格</label>
+          <label><input type="radio" name="n" value="3">3 格</label>
+        </fieldset>
+        <button id="go">拉一下</button>
+      </div>
+      <div class="lever" aria-hidden="true"><i></i><u></u></div>
+    </div>
+    <ul class="picks" id="picks"></ul>
+  </section>
+  <section aria-live="polite">
+    <h2>類似的熱門遊戲</h2>
+    <p class="note" id="note">選好格數，拉一下。</p>
+    <ol class="games" id="games"></ol>
+  </section>
+  <section class="map" id="map"><h2>26 種類型在哪個象限</h2></section>
+</main>
+<script src="core.js"></script>
+<script src="games.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
+const cell = t => `<div class="cell" style="--c:var(--${t.quad})"><b>${esc(t.wrap).replace("|", "<wbr>")}</b><span>${esc(t.en)}</span></div>`;
+const size = () => +document.querySelector("[name=n]:checked").value;
+const calm = matchMedia("(prefers-reduced-motion:reduce)");
+let shown = draw(3);
+
+$("map").insertAdjacentHTML("beforeend", Object.entries(QUADS).map(([k, q]) =>
+  `<div class="q" style="--c:var(--${k})"><h3>${q.name}</h3><ul>${TYPES.filter(t => t.quad === k)
+    .map(t => `<li data-id="${t.id}">${esc(t.zh)}</li>`).join("")}</ul></div>`).join(""));
+
+function clear(msg) {
+  $("picks").innerHTML = $("games").innerHTML = "";
+  $("note").textContent = msg;
+  document.querySelectorAll(".q .on").forEach(e => e.classList.remove("on"));
+}
+function idle() {
+  $("reels").style.setProperty("--n", size());
+  $("reels").innerHTML = shown.slice(0, size()).map(t => `<div class="reel"><div class="strip">${cell(t)}</div></div>`).join("");
+}
+function show(picks) {
+  const ids = picks.map(t => t.id), top = rank(ids, GAMES);
+  $("picks").innerHTML = picks.map(t =>
+    `<li><b>${esc(t.zh)}</b><span class="tag" style="--c:var(--${t.quad})">${QUADS[t.quad].name}</span></li>`).join("");
+  ids.forEach(id => document.querySelector(`[data-id="${id}"]`).classList.add("on"));
+  const full = top.filter(g => g.hit.length === ids.length).length;
+  $("note").textContent = !top.length ? "遊戲資料還沒放進來。"
+    : ids.length === 1 ? "依評論數排名。"
+    : full ? `${full} 款完全符合，先比符合幾種，再比評論數。`
+    : "清單裡沒有完全符合的遊戲，以下只符合一部分。";
+  $("games").innerHTML = top.map((g, i) => `<li><span class="no">${i + 1}</span>
+    <a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name)}</a>
+    <span class="rv">${g.reviews == null ? "沒有評論數" : g.reviews.toLocaleString() + " 則評論"}</span>
+    <span class="why">符合 ${g.hit.length}/${ids.length}：${g.hit.map(id => esc(TYPES.find(t => t.id === id).zh)).join("、")}</span></li>`).join("");
+}
+async function spin() {
+  const picks = draw(size());
+  $("go").disabled = true;
+  document.querySelectorAll("[name=n]").forEach(e => e.disabled = true);
+  clear("轉動中…");
+  $("cab").classList.add("pull");
+  setTimeout(() => $("cab").classList.remove("pull"), 220);
+  await Promise.all([...document.querySelectorAll(".strip")].map((s, i) => {
+    const run = [shown[i], ...Array.from({ length: 14 + i * 7 }, () => draw(1)[0]), picks[i]];
+    s.innerHTML = run.map(cell).join("");
+    return s.animate([{ transform: "none" }, { transform: `translateY(${-100 * (run.length - 1) / run.length}%)` }],
+      { duration: calm.matches ? 0 : 1100 + i * 500, easing: "cubic-bezier(.15,.7,.2,1)", fill: "forwards" }).finished;
+  }));
+  shown = [...picks, ...shown.slice(picks.length)];
+  idle();
+  show(picks);
+  $("go").disabled = false;
+  document.querySelectorAll("[name=n]").forEach(e => e.disabled = false);
+}
+$("go").onclick = spin;
+document.querySelectorAll("[name=n]").forEach(e => e.onchange = () => { idle(); clear("選好格數，拉一下。"); });
+idle();
+</script>
+</body>
+</html>
