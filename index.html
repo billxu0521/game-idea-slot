@@ -48,6 +48,7 @@ fieldset label:has(:focus-visible){outline:4px solid var(--paper)}
 .games .rv{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .games .why{grid-column:2/-1;font-size:14px}
 .note{margin:0 0 12px}
+.src{margin:12px 0 0;font-size:14px}
 .map{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .map h2{grid-column:1/-1;margin:14px 0 4px}
 .q{background:var(--c);color:#fff;padding:16px 18px}
@@ -87,6 +88,7 @@ fieldset label:has(:focus-visible){outline:4px solid var(--paper)}
     <h2>類似的熱門遊戲</h2>
     <p class="note" id="note">選好格數，拉一下。</p>
     <ol class="games" id="games"></ol>
+    <p class="src" id="src"></p>
   </section>
   <section class="map" id="map"><h2>26 種類型在哪個象限</h2></section>
 </main>
@@ -100,6 +102,7 @@ const size = () => +document.querySelector("[name=n]:checked").value;
 const calm = matchMedia("(prefers-reduced-motion:reduce)");
 let shown = draw(3);
 
+if (GAMES.length) $("src").textContent = `從 ${GAMES.length} 款 Steam 遊戲裡挑，評論數查於 ${GAMES_DATE}。`;
 $("map").insertAdjacentHTML("beforeend", Object.entries(QUADS).map(([k, q]) =>
   `<div class="q" style="--c:var(--${k})"><h3>${q.name}</h3><ul>${TYPES.filter(t => t.quad === k)
     .map(t => `<li data-id="${t.id}">${esc(t.zh)}</li>`).join("")}</ul></div>`).join(""));
@@ -120,8 +123,8 @@ function show(picks) {
   ids.forEach(id => document.querySelector(`[data-id="${id}"]`).classList.add("on"));
   const full = top.filter(g => g.hit.length === ids.length).length;
   $("note").textContent = !top.length ? "遊戲資料還沒放進來。"
-    : ids.length === 1 ? "依評論數排名。"
-    : full ? `${full} 款完全符合，先比符合幾種，再比評論數。`
+    : ids.length === 1 ? "主要類型就是它的排前面，再比評論數。"
+    : full ? `${full} 款完全符合，先比符合幾種，再比主要類型和評論數。`
     : "清單裡沒有完全符合的遊戲，以下只符合一部分。";
   $("games").innerHTML = top.map((g, i) => `<li><span class="no">${i + 1}</span>
     <a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name)}</a>

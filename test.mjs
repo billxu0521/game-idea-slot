@@ -14,6 +14,7 @@ for (let i = 0; i < 5000; i++) for (const n of [1, 2, 3])
 const fake = [["a", ["snake"], 900], ["b", ["snake", "idle"], 5], ["c", ["idle"], null], ["d", ["mmorpg"], 9999]]
   .map(([name, types, reviews]) => ({ name, types, reviews }));
 assert.deepEqual(rank(["snake", "idle"], fake).map(g => g.name), ["b", "a", "c"]);
+assert.deepEqual(rank(["idle"], [{ name: "x", types: ["snake", "idle"], reviews: 99 }, { name: "y", types: ["idle"], reviews: 1 }]).map(g => g.name), ["y", "x"]);
 console.log("✅ 類型、抽籤、排名規則");
 
 if (!GAMES.length) { console.log("⏸ 遊戲資料還沒放進來，沒測「每種組合都有 5 款」"); process.exit(); }
@@ -24,6 +25,13 @@ for (const g of GAMES) {
   assert(g.reviews === null || Number.isInteger(g.reviews), g.name + " 評論數不對");
   assert(/^https:\/\//.test(g.url), g.name + " 缺網址");
 }
+assert.equal(new Set(GAMES.map(g => g.url)).size, GAMES.length, "同一款重複");
 // 單一類型都有 5 款，任何組合就一定有 5 款
 for (const t of TYPES) assert.equal(rank([t.id], GAMES).length, 5, t.zh + " 不到 5 款");
 console.log(`✅ ${GAMES.length} 款遊戲，26 種類型都有 5 款以上`);
+let full = [0, 0], all = [0, 0];
+TYPES.forEach((a, i) => TYPES.slice(i + 1).forEach((b, j) => {
+  all[0]++; full[0] += rank([a.id, b.id], GAMES, 1)[0].hit.length === 2;
+  TYPES.slice(i + j + 2).forEach(c => { all[1]++; full[1] += rank([a.id, b.id, c.id], GAMES, 1)[0].hit.length === 3; });
+}));
+console.log(`ℹ️ 有完全符合遊戲的組合：2 格 ${full[0]}/${all[0]}，3 格 ${full[1]}/${all[1]}`);

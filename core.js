@@ -39,11 +39,11 @@ function draw(n, rnd = Math.random) {
   const pool = [...TYPES];
   return Array.from({ length: n }, () => pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
 }
-// 先比符合幾種類型，再比評論數。games: {name, types:[id], reviews:數字|null, url}
+// 先比符合幾種類型，再比主要類型（types 第一個）有沒有抽中，最後比評論數。games: {name, types:[id], reviews:數字|null, url}
 function rank(ids, games, limit = 5) {
   return games
     .map(g => ({ ...g, hit: ids.filter(id => g.types.includes(id)) }))
     .filter(g => g.hit.length)
-    .sort((a, b) => b.hit.length - a.hit.length || (b.reviews ?? -1) - (a.reviews ?? -1))
+    .sort((a, b) => b.hit.length - a.hit.length || ids.includes(b.types[0]) - ids.includes(a.types[0]) || (b.reviews ?? -1) - (a.reviews ?? -1))
     .slice(0, limit);
 }
